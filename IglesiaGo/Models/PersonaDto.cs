@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace IglesiaGo.Models // Asegurate de que el namespace coincida con tu carpeta de Dtos/Models
+namespace IglesiaGo.Models 
 {
     public class PersonaUpsertDto
     {
@@ -27,7 +27,7 @@ namespace IglesiaGo.Models // Asegurate de que el namespace coincida con tu carp
         [StringLength(20)]
         public string? TelefonoAlternativo { get; set; }
 
-        [Required(ErrorMessage = "La fecha de nacimiento es obligatoria")]
+         [Required(ErrorMessage = "La fecha de nacimiento es obligatoria")]
         public DateTime FechaNacimiento { get; set; }
 
         [StringLength(20)]

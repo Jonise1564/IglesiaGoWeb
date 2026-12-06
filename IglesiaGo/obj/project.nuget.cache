@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "ERQTP857rlU=",
+  "dgSpecHash": "Yatir/DsRm0=",
   "success": true,
   "projectFilePath": "C:\\Users\\JSON\\Desktop\\IglesiaGoWeb\\iglesiago\\IglesiaGo.csproj",
   "expectedPackageFiles": [
@@ -40,5 +40,18 @@
     "C:\\Users\\JSON\\.nuget\\packages\\system.composition.typedparts\\7.0.0\\system.composition.typedparts.7.0.0.nupkg.sha512",
     "C:\\Users\\JSON\\.nuget\\packages\\system.identitymodel.tokens.jwt\\8.0.1\\system.identitymodel.tokens.jwt.8.0.1.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1902",
+      "level": "Warning",
+      "message": "El paquete \"MySqlConnector\" 2.4.0 tiene una vulnerabilidad de gravedad moderada conocida, https://github.com/advisories/GHSA-473q-m89c-ghf8",
+      "projectPath": "C:\\Users\\JSON\\Desktop\\IglesiaGoWeb\\iglesiago\\IglesiaGo.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\JSON\\Desktop\\IglesiaGoWeb\\iglesiago\\IglesiaGo.csproj",
+      "libraryId": "MySqlConnector",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }

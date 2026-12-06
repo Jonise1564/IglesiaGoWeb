@@ -8,5 +8,6 @@ namespace IglesiaGo.Models
         public string ImagenPortada { get; set; }
         public string Cuerpo { get; set; }
         public DateTime Fecha { get; set; }
+        public int UsuarioId { get; set; }
     }
 }

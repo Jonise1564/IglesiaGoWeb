@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -7,7 +8,6 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -20,7 +20,6 @@
             padding-top: 80px; 
         }
 
-        /* Menú superior sólido */
         .navbar-su-presencia {
             background-color: #ededed !important;
             padding-top: 8px;
@@ -28,7 +27,6 @@
             z-index: 1030;
         }
 
-        /* Estilo del Logo */
         .brand-subtext {
             font-size: 10px;
             color: #000;
@@ -43,7 +41,6 @@
             letter-spacing: -1px;
         }
 
-        /* Enlaces de navegación */
         .nav-link {
             color: #666 !important;
             font-size: 10px !important;
@@ -55,7 +52,6 @@
             color: #000 !important;
         }
 
-        /* Divisores verticales del menú */
         .nav-divider {
             height: 20px;
             width: 1px;
@@ -70,13 +66,11 @@
             border-top: 1px solid #dee2e6;
         }
 
-        /* Evitar saltos visuales ocultando el bloque dinámico hasta evaluar el token */
         #menuDinamico {
             display: inline-flex;
             align-items: center;
         }
 
-        /* Adaptación a dispositivos móviles */
         @@media (max-width: 991px) {
             .nav-divider { display: none; }
             body { padding-top: 70px; }
@@ -119,9 +113,11 @@
         }
     </main>
 
+    @await Html.PartialAsync("_ModalPerfil")
+
     <footer class="text-center text-muted">
         <div class="container">
-            <p class="mb-1 fw-bold">&copy; @DateTime.Now.Year - IGLESIAGO</p>
+            <p class="mb-1 fw-bold">&copy; @DateTime.Now.Year IGLESIAGO</p>
             <p class="small mb-2">San Luis, Argentina</p>
             <div class="small">
                 <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">Privacidad</a>
@@ -134,50 +130,55 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
+        function obtenerPayloadJWT(tokenString) {
+            if (!tokenString) return null;
+            try {
+                const base64Url = tokenString.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                return JSON.parse(window.atob(base64));
+            } catch (e) {
+                return null;
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
             const menuContainer = document.getElementById("menuDinamico");
             const token = localStorage.getItem("token");
+            const payload = obtenerPayloadJWT(token);
+            const tiempoActual = Math.floor(Date.now() / 1000);
+            const tokenValido = payload && payload.exp > tiempoActual;
 
-            // Función interna para comprobar la vigencia del JSON Web Token
-            function esTokenValido(tokenString) {
-                if (!tokenString) return false;
-                try {
-                    const base64Url = tokenString.split('.')[1];
-                    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                    const payload = JSON.parse(window.atob(base64));
-                    
-                    const tiempoActual = Math.floor(Date.now() / 1000);
-                    return payload.exp > tiempoActual;
-                } catch (e) {
-                    return false;
-                }
-            }
+            if (tokenValido) {
+                // Obtener el rol del claim
+                const rawRol = payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || payload["role"] || payload["Rol"] || "";
+                const rolUser = rawRol.toString().trim().toLowerCase();
 
-            // Validamos que el token exista y siga vigente
-            if (token && esTokenValido(token)) {
-                // ==========================================
-                // VISTA ADMINISTRADOR (Menús completos + Gestión)
-                // ==========================================
+                // ÚNICAMENTE Admin, Pastor y Lider / Líder ven la pestaña de Dashboard
+                const rolesAutorizados = ["admin", "pastor", "lider", "líder"];
+                const esAutorizado = rolesAutorizados.includes(rolUser);
+
+                const itemDashboard = esAutorizado 
+                    ? `<li class="nav-item">
+                           <a class="nav-link text-warning fw-bold" href="/Admin/Dashboard">
+                               <i class="fa-solid fa-chart-line me-1"></i> DASHBOARD
+                           </a>
+                       </li>
+                       <li class="nav-divider"></li>`
+                    : '';
+
                 menuContainer.innerHTML = `
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/Index">INICIO</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Index">INICIO</a></li>
                     <li class="nav-divider"></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/QuienesSomos">QUIÉNES SOMOS</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/QuienesSomos">QUIÉNES SOMOS</a></li>
                     <li class="nav-divider"></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/Ensenanzas">ENSEÑANZAS</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Ensenanzas">ENSEÑANZAS</a></li>
                     <li class="nav-divider"></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/Contacto">CONTACTO</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Contacto">CONTACTO</a></li>
                     <li class="nav-divider"></li>
+                    ${itemDashboard}
                     <li class="nav-item">
-                        <a class="nav-link text-primary fw-bold" href="/Admin/Dashboard">
-                            <i class="fa-solid fa-chart-line me-1"></i> DASHBOARD
+                        <a class="nav-link text-primary fw-bold" href="#" data-bs-toggle="modal" data-bs-target="#modalPerfil" onclick="cargarPerfilCliente()">
+                            <i class="fa-solid fa-user me-1"></i> MI PERFIL
                         </a>
                     </li>
                     <li class="nav-divider"></li>
@@ -188,7 +189,6 @@
                     </li>
                 `;
 
-                // Configura la acción de deslogeo manual
                 document.getElementById("btnCerrarSesion").addEventListener("click", function(e) {
                     e.preventDefault();
                     localStorage.removeItem("token");
@@ -196,27 +196,16 @@
                 });
 
             } else {
-                // ==========================================
-                // VISTA PÚBLICA (Invitados o sesión expirada)
-                // ==========================================
-                if (token) localStorage.removeItem("token"); // Limpieza preventiva si el token estaba vencido
+                if (token) localStorage.removeItem("token");
 
                 menuContainer.innerHTML = `
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/Index">INICIO</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Index">INICIO</a></li>
                     <li class="nav-divider"></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/QuienesSomos">QUIÉNES SOMOS</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/QuienesSomos">QUIÉNES SOMOS</a></li>
                     <li class="nav-divider"></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/Ensenanzas">ENSEÑANZAS</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Ensenanzas">ENSEÑANZAS</a></li>
                     <li class="nav-divider"></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Home/Contacto">CONTACTO</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Contacto">CONTACTO</a></li>
                     <li class="nav-divider"></li>
                     <li class="nav-item">
                         <a class="nav-link text-primary fw-bold" href="/Home/Login">INGRESAR</a>

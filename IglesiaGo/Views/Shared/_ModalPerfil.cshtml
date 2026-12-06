@@ -1,0 +1,351 @@
+<!-- Modal Mi Perfil -->
+<div class="modal fade" id="modalPerfil" tabindex="-1" aria-labelledby="modalPerfilLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header bg-dark text-white p-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 55px; height: 55px;" id="avatarLetra">
+                        U
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="nombreCompletoHeader">Cargando...</h5>
+                        <span class="badge bg-warning text-dark text-uppercase mt-1" id="badgeRol">
+                            <i class="fa-solid fa-id-badge me-1"></i> Cargando...
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div id="alertPerfil"></div>
+
+                <form id="formPerfil">
+                    <input type="hidden" id="usuarioId" />
+
+                    <h6 class="fw-bold text-secondary mb-3 border-bottom pb-2">Información Personal</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Nombres</label>
+                            <input id="nombres" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Apellidos</label>
+                            <input id="apellidos" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">DNI / Documento</label>
+                            <input id="documentoIdentidad" class="form-control bg-light" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Fecha de Nacimiento</label>
+                            <input id="fechaNacimiento" type="date" class="form-control" />
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-secondary mt-4 mb-3 border-bottom pb-2">Contacto y Dirección</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Correo Electrónico</label>
+                            <input id="email" type="email" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Teléfono Principal</label>
+                            <input id="telefono" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Teléfono Alternativo</label>
+                            <input id="telefonoAlternativo" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Dirección</label>
+                            <input id="direccion" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Ciudad</label>
+                            <input id="ciudad" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Provincia</label>
+                            <input id="estadoProvincia" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">País</label>
+                            <input id="pais" class="form-control" />
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Sección independiente: Cambiar Contraseña -->
+                <div id="seccionCambiarPassword" class="mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold text-secondary mb-0">
+                            <i class="fa-solid fa-key me-1"></i> Cambiar Contraseña
+                        </h6>
+                        <small class="text-muted">Mínimo 6 caracteres</small>
+                    </div>
+
+                    <div id="alertPasswordPerfil"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Contraseña Actual</label>
+                            <input id="passwordActual" type="password" class="form-control" autocomplete="current-password" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Nueva Contraseña</label>
+                            <input id="nuevaPassword" type="password" class="form-control" autocomplete="new-password" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Confirmar Contraseña</label>
+                            <input id="confirmarPassword" type="password" class="form-control" autocomplete="new-password" />
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-end">
+                        <button type="button" class="btn btn-outline-dark btn-sm fw-bold px-3" onclick="cambiarPasswordPerfil()">
+                            <i class="fa-solid fa-lock me-1"></i> Actualizar Contraseña
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light px-4 py-3">
+                <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-dark fw-bold px-4" onclick="guardarPerfil()">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Guardar Cambios
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modalPerfilEl = document.getElementById("modalPerfil");
+        if (modalPerfilEl) {
+            modalPerfilEl.addEventListener("hidden.bs.modal", function () {
+                limpiarCamposPasswordPerfil();
+            });
+        }
+    });
+
+    function limpiarCamposPasswordPerfil() {
+        const passActual = document.getElementById("passwordActual");
+        const nuevaPass = document.getElementById("nuevaPassword");
+        const confPass = document.getElementById("confirmarPassword");
+        const alertPass = document.getElementById("alertPasswordPerfil");
+
+        if (passActual) passActual.value = "";
+        if (nuevaPass) nuevaPass.value = "";
+        if (confPass) confPass.value = "";
+        if (alertPass) alertPass.innerHTML = "";
+    }
+
+    async function cargarPerfilCliente() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        limpiarCamposPasswordPerfil();
+
+        const payload = typeof obtenerPayloadJWT === "function" ? obtenerPayloadJWT(token) : null;
+
+        const usuarioId = payload ? (
+            payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] ||
+            payload["UsuarioId"] ||
+            payload["usuarioId"] ||
+            payload["nameid"] ||
+            payload["sub"] ||
+            payload["id"] ||
+            payload["Id"]
+        ) : null;
+
+        if (!usuarioId) {
+            console.error("Token JWT no contiene un ID de usuario válido:", payload);
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        document.getElementById('alertPerfil').innerHTML = '';
+
+        try {
+            const res = await fetch(`/api/personas/usuario/${usuarioId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!res.ok) {
+                const errorJson = await res.json().catch(() => ({}));
+                throw new Error(errorJson.mensaje || "Error al consultar el perfil");
+            }
+
+            const persona = await res.json();
+
+            document.getElementById('usuarioId').value = persona.usuarioId || usuarioId;
+            document.getElementById('nombres').value = persona.nombres || '';
+            document.getElementById('apellidos').value = persona.apellidos || '';
+            document.getElementById('documentoIdentidad').value = persona.documentoIdentidad || '';
+            document.getElementById('email').value = persona.email || '';
+            document.getElementById('telefono').value = persona.telefono || '';
+            document.getElementById('telefonoAlternativo').value = persona.telefonoAlternativo || '';
+            document.getElementById('direccion').value = persona.direccion || '';
+            document.getElementById('ciudad').value = persona.ciudad || '';
+            document.getElementById('estadoProvincia').value = persona.estadoProvincia || '';
+            document.getElementById('pais').value = persona.pais || '';
+
+            if (persona.fechaNacimiento) {
+                document.getElementById('fechaNacimiento').value = persona.fechaNacimiento.split('T')[0];
+            }
+
+            document.getElementById('nombreCompletoHeader').textContent = `${persona.nombres || ''} ${persona.apellidos || ''}`.trim() || 'Mi Perfil';
+            document.getElementById('avatarLetra').textContent = persona.nombres ? persona.nombres[0].toUpperCase() : 'U';
+            document.getElementById('badgeRol').innerHTML = `<i class="fa-solid fa-id-badge me-1"></i> ${persona.tipoPersona || 'Miembro'}`;
+
+        } catch (err) {
+            console.error("Error obteniendo perfil:", err);
+            document.getElementById('alertPerfil').innerHTML = `
+                <div class="alert alert-danger fade show mb-3" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i> ${err.message || 'No se pudieron cargar los datos del perfil.'}
+                </div>`;
+        }
+    }
+
+    async function guardarPerfil() {
+        const token = localStorage.getItem("token");
+        const usuarioId = document.getElementById('usuarioId').value;
+
+        const dto = {
+            usuarioId: parseInt(usuarioId),
+            nombres: document.getElementById('nombres').value,
+            apellidos: document.getElementById('apellidos').value,
+            email: document.getElementById('email').value,
+            telefono: document.getElementById('telefono').value,
+            telefonoAlternativo: document.getElementById('telefonoAlternativo').value,
+            fechaNacimiento: document.getElementById('fechaNacimiento').value || null,
+            direccion: document.getElementById('direccion').value,
+            ciudad: document.getElementById('ciudad').value,
+            estadoProvincia: document.getElementById('estadoProvincia').value,
+            pais: document.getElementById('pais').value
+        };
+
+        try {
+            const res = await fetch(`/api/personas/usuario/${usuarioId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(dto)
+            });
+
+            if (res.ok) {
+                document.getElementById('nombreCompletoHeader').textContent = `${dto.nombres} ${dto.apellidos}`;
+                document.getElementById('avatarLetra').textContent = dto.nombres ? dto.nombres[0].toUpperCase() : 'U';
+
+                document.getElementById('alertPerfil').innerHTML = `
+                    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                        <i class="fa-solid fa-circle-check me-2"></i> Perfil actualizado correctamente.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>`;
+            } else {
+                throw new Error("Error al guardar cambios");
+            }
+        } catch (err) {
+            document.getElementById('alertPerfil').innerHTML = `
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i> No se pudo actualizar el perfil.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>`;
+        }
+    }
+
+    async function cambiarPasswordPerfil() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        const usuarioId = document.getElementById("usuarioId").value;
+        const passwordActual = document.getElementById("passwordActual").value.trim();
+        const nuevaPassword = document.getElementById("nuevaPassword").value.trim();
+        const confirmarPassword = document.getElementById("confirmarPassword").value.trim();
+        const alertBox = document.getElementById("alertPasswordPerfil");
+
+        alertBox.innerHTML = "";
+
+        if (!usuarioId) {
+            alertBox.innerHTML = `
+                <div class="alert alert-danger fade show py-2 small" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> No se pudo identificar el usuario.
+                </div>`;
+            return;
+        }
+
+        if (!passwordActual || !nuevaPassword || !confirmarPassword) {
+            alertBox.innerHTML = `
+                <div class="alert alert-warning fade show py-2 small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Completá la contraseña actual, la nueva contraseña y su confirmación.
+                </div>`;
+            return;
+        }
+
+        if (nuevaPassword.length < 6) {
+            alertBox.innerHTML = `
+                <div class="alert alert-warning fade show py-2 small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> La nueva contraseña debe tener al menos 6 caracteres.
+                </div>`;
+            return;
+        }
+
+        if (nuevaPassword !== confirmarPassword) {
+            alertBox.innerHTML = `
+                <div class="alert alert-warning fade show py-2 small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> La nueva contraseña y su confirmación no coinciden.
+                </div>`;
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/personas/usuario/${usuarioId}/password`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    passwordActual,
+                    nuevaPassword,
+                    confirmarPassword
+                })
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok) {
+                limpiarCamposPasswordPerfil();
+                alertBox.innerHTML = `
+                    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+                        <i class="fa-solid fa-circle-check me-1"></i> ${data.mensaje || "Contraseña actualizada correctamente."}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>`;
+            } else {
+                alertBox.innerHTML = `
+                    <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i> ${data.mensaje || "No se pudo actualizar la contraseña."}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>`;
+            }
+        } catch (err) {
+            console.error("Error cambiando contraseña:", err);
+            alertBox.innerHTML = `
+                <div class="alert alert-danger fade show py-2 small" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> Error de red al intentar cambiar la contraseña.
+                </div>`;
+        }
+    }
+</script>

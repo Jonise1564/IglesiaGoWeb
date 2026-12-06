@@ -1,25 +1,21 @@
+window.correoAccesoActual = "";
 
 document.addEventListener("DOMContentLoaded", function () {
-    
+
     // ==========================================
     // 1. EVENT DELEGATION PARA BOTONES DE TABLA
     // ==========================================
-    // Escucha clics en la tabla o el documento sin depender de "onclick" inline
     document.addEventListener("click", function (e) {
-        
-        // A) Botón Cambiar Estado (Activar/Desactivar)
         const btnEstado = e.target.closest(".btn-cambiar-estado");
         if (btnEstado) {
-            const id = btnEstado.dataset.id;
-            const nombre = btnEstado.dataset.nombre;
-            // Convierte el valor string 'true'/'false' a booleano real
-            const activar = btnEstado.dataset.activar === "true";
-            
-            confirmarCambioEstado(id, nombre, activar);
+            confirmarCambioEstado(
+                btnEstado.dataset.id,
+                btnEstado.dataset.nombre,
+                btnEstado.dataset.activar === "true"
+            );
             return;
         }
 
-        // B) Botón Editar Miembro
         const btnEditar = e.target.closest(".btn-editar-miembro");
         if (btnEditar) {
             abrirModalEditarMiembro(btnEditar);
@@ -28,7 +24,22 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ==========================================
-    // 2. SUBMIT DEL FORMULARIO (CREAR / EDITAR)
+    // 2. REFUERZO AL CAMBIAR A PESTAÑA CREDENCIALES
+    // ==========================================
+    document.addEventListener("shown.bs.tab", function (e) {
+        if (e.target && e.target.id === "credenciales-tab") {
+            const form = document.getElementById("formPersonasSection");
+            const root = form || document;
+            const inputCorreo = root.querySelector("#emailAcceso");
+            const inputPass = root.querySelector("#password");
+
+            if (inputCorreo) inputCorreo.value = window.correoAccesoActual || "";
+            if (inputPass) inputPass.value = "";
+        }
+    });
+
+    // ==========================================
+    // 3. SUBMIT DEL FORMULARIO (CREAR / EDITAR)
     // ==========================================
     const form = document.getElementById("formPersonasSection");
 
@@ -36,17 +47,15 @@ document.addEventListener("DOMContentLoaded", function () {
         form.addEventListener("submit", async function (e) {
             e.preventDefault();
 
-            // Validación de Bootstrap
             if (!form.checkValidity()) {
                 e.stopPropagation();
                 form.classList.add('was-validated');
                 return;
             }
 
-            const idElement = document.getElementById("Id");
+            const idElement = form.querySelector("#Id");
             const id = idElement ? parseInt(idElement.value) : 0;
 
-            // Extraemos datos del formulario a JSON
             const formData = new FormData(form);
             const dataObj = {};
             formData.forEach((value, key) => {
@@ -55,39 +64,29 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
 
-            // Ajustes de tipos para C#
             dataObj.FechaNacimiento = (dataObj.FechaNacimiento && dataObj.FechaNacimiento.trim() !== "") ? dataObj.FechaNacimiento : null;
-            dataObj.UsuarioId = dataObj.UsuarioId ? dataObj.UsuarioId : null;
+            dataObj.UsuarioId = (dataObj.UsuarioId && dataObj.UsuarioId.toString().trim() !== "") ? parseInt(dataObj.UsuarioId) : null;
 
-            let actionUrl = "/api/personas";
-            let httpMethod = "POST";
-
-            if (id > 0) {
-                actionUrl = `/api/personas/${id}`;
-                httpMethod = "PUT";
-            }
+            const actionUrl = id > 0 ? `/api/personas/${id}` : "/api/personas";
+            const httpMethod = id > 0 ? "PUT" : "POST";
 
             try {
                 Swal.fire({
                     title: 'Procesando...',
                     text: 'Guardando los cambios en el sistema.',
                     allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
+                    didOpen: () => Swal.showLoading()
                 });
 
                 const response = await fetch(actionUrl, {
                     method: httpMethod,
                     body: JSON.stringify(dataObj),
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
+                    headers: { "Content-Type": "application/json" }
                 });
 
                 if (response.ok) {
                     let mensajeExito = id > 0 ? 'Miembro actualizado con éxito.' : 'Miembro creado con éxito.';
-                    
+
                     if (httpMethod === "POST") {
                         const resultado = await response.json();
                         mensajeExito = `Miembro ${resultado.nombres} guardado correctamente.`;
@@ -99,9 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         icon: 'success',
                         confirmButtonText: 'Aceptar',
                         confirmButtonColor: '#0d6efd'
-                    }).then(() => {
-                        window.location.reload();
-                    });
+                    }).then(() => window.location.reload());
                 } else {
                     const errorJson = await response.json();
                     Swal.fire({
@@ -112,7 +109,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         confirmButtonColor: '#dc3545'
                     });
                 }
-
             } catch (error) {
                 console.error("Error crítico en AJAX hacia el API:", error);
                 Swal.fire({
@@ -128,13 +124,10 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ==========================================
-// 3. FUNCIONES GLOBALES DE SOPORTE
+// 4. FUNCIONES GLOBALES DE SOPORTE
 // ==========================================
 
-// Cambiar estado (Activar / Desactivar)
 window.confirmarCambioEstado = async function (id, nombre, activar) {
-    console.log("=== CAMBIO DE ESTADO SOLICITADO ===", { id, nombre, activar });
-    
     const accionTexto = activar ? 'activar' : 'desactivar';
     const accionPasado = activar ? 'activado' : 'desactivado';
     const colorBoton = activar ? '#198754' : '#ffc107';
@@ -155,9 +148,7 @@ window.confirmarCambioEstado = async function (id, nombre, activar) {
     try {
         const response = await fetch(`/api/personas/${id}/estado?activar=${activar}`, {
             method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json'
-            }
+            headers: { 'Content-Type': 'application/json' }
         });
 
         const data = await response.json();
@@ -170,8 +161,7 @@ window.confirmarCambioEstado = async function (id, nombre, activar) {
                 timer: 1500,
                 showConfirmButton: false
             });
-            
-            window.location.reload(); 
+            window.location.reload();
         } else {
             Swal.fire({
                 title: 'No se pudo cambiar el estado',
@@ -179,7 +169,6 @@ window.confirmarCambioEstado = async function (id, nombre, activar) {
                 icon: 'error'
             });
         }
-
     } catch (error) {
         console.error('Error en la petición AJAX:', error);
         Swal.fire({
@@ -190,91 +179,134 @@ window.confirmarCambioEstado = async function (id, nombre, activar) {
     }
 };
 
-// Abrir Modal para Nuevo Miembro
 window.abrirModalNuevoMiembro = function () {
+    window.correoAccesoActual = "";
     const form = document.getElementById("formPersonasSection");
     if (form) {
         form.reset();
         form.classList.remove('was-validated');
-        const idElem = document.getElementById("Id");
+        const idElem = form.querySelector("#Id");
         if (idElem) idElem.value = "0";
-    }
-    
-    const modalElement = document.getElementById('modalPersona') || document.getElementById('modalNuevoMiembro');
-    if (modalElement) {
-        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-        modal.show();
-    }
-};
+        const usuarioIdElem = form.querySelector("#UsuarioId");
+        if (usuarioIdElem) usuarioIdElem.value = "";
 
-// Abrir Modal para Editar Miembro
-window.abrirModalEditarMiembro = function (btn) {
-    const dataset = btn.dataset;
-    
-    const p = {
-        Id: dataset.id,
-        Nombres: dataset.nombres,
-        Apellidos: dataset.apellidos,
-        DocumentoIdentidad: dataset.dni,
-        Telefono: dataset.telefono,
-        Email: dataset.email,
-        Ciudad: dataset.ciudad,
-        TipoPersona: dataset.tipo,
-        FechaNacimiento: dataset.nacimiento,
-        Pais: dataset.pais
-    };
+        const emailAccesoInput = form.querySelector("#emailAcceso");
+        if (emailAccesoInput) emailAccesoInput.value = "";
+        const passwordInput = form.querySelector("#password");
+        if (passwordInput) passwordInput.value = "";
 
-    cargarMiembroEnFormulario(p);
+        const primeraTab = form.querySelector("#datos-tab");
+        if (primeraTab) bootstrap.Tab.getOrCreateInstance(primeraTab).show();
 
-    const modalElement = document.getElementById('modalPersona') || document.getElementById('modalNuevoMiembro');
-    if (modalElement) {
-        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-        modal.show();
+        const modalElement = document.getElementById("miembroModal") || form.closest(".modal");
+        if (modalElement) {
+            const titleElem = modalElement.querySelector("#miembroModalLabel");
+            if (titleElem) titleElem.textContent = "Nuevo Miembro";
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+        }
     }
 };
 
-// Mapeo de datos al Formulario
+window.abrirModalEditarMiembro = async function (btn) {
+    const id = btn.dataset.id;
+    if (!id) return;
+
+    window.correoAccesoActual = "";
+    const form = document.getElementById("formPersonasSection");
+    const root = form || document;
+
+    const emailAccesoInput = root.querySelector("#emailAcceso");
+    const passwordInput = root.querySelector("#password");
+    const usuarioIdElem = root.querySelector("#UsuarioId");
+
+    if (emailAccesoInput) emailAccesoInput.value = "";
+    if (passwordInput) passwordInput.value = "";
+    if (usuarioIdElem) usuarioIdElem.value = "";
+
+    try {
+        const response = await fetch(`/api/personas/${id}`);
+        if (!response.ok) throw new Error("No se pudo obtener la información de la persona.");
+
+        const personaData = await response.json();
+
+        window.correoAccesoActual = (personaData.emailAcceso ?? personaData.EmailAcceso ?? "").trim();
+
+        cargarMiembroEnFormulario(personaData);
+
+        if (emailAccesoInput) {
+            emailAccesoInput.value = window.correoAccesoActual;
+        }
+
+        const primeraTab = root.querySelector("#datos-tab");
+        if (primeraTab) bootstrap.Tab.getOrCreateInstance(primeraTab).show();
+
+        const modalElement = document.getElementById("miembroModal") || (form ? form.closest(".modal") : document.querySelector(".modal"));
+        if (modalElement) {
+            const titleElem = modalElement.querySelector("#miembroModalLabel");
+            if (titleElem) titleElem.textContent = "Modificar Miembro";
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+        }
+
+        setTimeout(() => {
+            if (emailAccesoInput) emailAccesoInput.value = window.correoAccesoActual;
+            if (passwordInput) passwordInput.value = "";
+        }, 150);
+
+    } catch (error) {
+        console.error("Error al cargar los datos para editar:", error);
+        Swal.fire({
+            title: 'Error',
+            text: 'No se pudieron cargar los datos del miembro seleccionado.',
+            icon: 'error'
+        });
+    }
+};
+
 window.cargarMiembroEnFormulario = function (p) {
     if (!p) return;
+    const form = document.getElementById("formPersonasSection");
+    const root = form || document;
 
     const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.value = val || "";
+        const el = root.querySelector(`#${id}`);
+        if (el) el.value = val !== null && val !== undefined ? val : "";
     };
 
-    setVal("Id", p.Id || 0);
-    setVal("Activo", p.Activo !== undefined ? p.Activo : true);
-    setVal("DocumentoIdentidad", p.DocumentoIdentidad);
-    setVal("Nombres", p.Nombres);
-    setVal("Apellidos", p.Apellidos);
-    setVal("Genero", p.Genero);
-    setVal("EstadoCivil", p.EstadoCivil);
+    setVal("Id", p.Id ?? p.id ?? 0);
+    setVal("Activo", p.Activo !== undefined ? p.Activo : (p.activo !== undefined ? p.activo : true));
+    setVal("DocumentoIdentidad", p.DocumentoIdentidad ?? p.documentoIdentidad);
+    setVal("Nombres", p.Nombres ?? p.nombres);
+    setVal("Apellidos", p.Apellidos ?? p.apellidos);
+    setVal("Genero", p.Genero ?? p.genero);
+    setVal("EstadoCivil", p.EstadoCivil ?? p.estadoCivil);
 
-    const fechaInput = document.getElementById("FechaNacimiento");
+    const fechaInput = root.querySelector("#FechaNacimiento");
+    const fechaVal = p.FechaNacimiento ?? p.fechaNacimiento;
     if (fechaInput) {
-        if (p.FechaNacimiento) {
-            const fecha = new Date(p.FechaNacimiento);
+        if (fechaVal) {
+            const fecha = new Date(fechaVal);
             if (!isNaN(fecha.getTime())) {
                 const yyyy = fecha.getFullYear();
                 const mm = String(fecha.getMonth() + 1).padStart(2, '0');
                 const dd = String(fecha.getDate()).padStart(2, '0');
                 fechaInput.value = `${yyyy}-${mm}-${dd}`;
             } else {
-                fechaInput.value = p.FechaNacimiento;
+                fechaInput.value = fechaVal;
             }
         } else {
             fechaInput.value = "";
         }
     }
 
-    setVal("Email", p.Email);
-    setVal("Telefono", p.Telefono);
-    setVal("TelefonoAlternativo", p.TelefonoAlternativo);
-    setVal("Direccion", p.Direccion);
-    setVal("Ciudad", p.Ciudad);
-    setVal("EstadoProvincia", p.EstadoProvincia);
-    setVal("CodigoPostal", p.CodigoPostal);
-    setVal("Pais", p.Pais || "Argentina");
-    setVal("TipoPersona", p.TipoPersona || "Miembro");
-    setVal("UsuarioId", p.UsuarioId);
+    setVal("Email", p.Email ?? p.email);
+    setVal("Telefono", p.Telefono ?? p.telefono);
+    setVal("TelefonoAlternativo", p.TelefonoAlternativo ?? p.telefonoAlternativo);
+    setVal("Direccion", p.Direccion ?? p.direccion);
+    setVal("Ciudad", p.Ciudad ?? p.ciudad);
+    setVal("EstadoProvincia", p.EstadoProvincia ?? p.estadoProvincia);
+    setVal("CodigoPostal", p.CodigoPostal ?? p.codigoPostal);
+    setVal("Pais", (p.Pais ?? p.pais) || "Argentina");
+    setVal("TipoPersona", (p.TipoPersona ?? p.tipoPersona) || "Miembro");
+    setVal("UsuarioId", p.UsuarioId ?? p.usuarioId ?? "");
+    setVal("emailAcceso", p.emailAcceso ?? p.EmailAcceso ?? "");
 };
